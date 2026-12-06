@@ -1,345 +1,452 @@
 # Personal Academic Management System
 
-## 1. Project Overview
+A web-based academic management system designed to help university
+students organise and manage their academic programmes, semesters,
+subjects, assignments, and learning materials in one place.
 
-The **Personal Academic Management System** is a web-based application designed to help students organize, manage and monitor their academic activities in one centralized platform.
+The system also includes an Owner role for managing the programme
+catalogue, student accounts, and platform administration.
 
-The system allows users to manage their academic programmes, academic years, subjects, assignments, questions, answers and learning materials. It also provides file management capabilities, allowing users to upload academic documents and save external project links.
+> **Project status:** Initial project setup and database table creation
+> have been completed. Row Level Security (RLS) has been enabled on the
+> database tables. Access policies, authentication workflows,
+> application features, and secure administrative operations are still
+> part of the implementation roadmap.
 
-The system supports two user roles: **Student** and **Owner**. Students can manage their own academic information, while the Owner has additional administrative permissions to manage student accounts and system settings.
+## Table of Contents
 
-## 2. Project Objectives
+-   [Project Objectives](#project-objectives)
+-   [Main User Roles](#main-user-roles)
+-   [Core Features](#core-features)
+-   [Academic Structure](#academic-structure)
+-   [Database Design](#database-design)
+-   [Technology Stack](#technology-stack)
+-   [Project Setup](#project-setup)
+-   [Environment Variables](#environment-variables)
+-   [Security and Data Management](#security-and-data-management)
+-   [Development Roadmap](#development-roadmap)
+-   [Future Features](#future-features)
 
-- Provide a centralized platform for managing academic information.
-- Organize academic programmes, years, subjects and assignments in a structured hierarchy.
-- Allow students to store assignment questions, answers and supporting documents.
-- Support uploading PDF and Word documents and saving GitHub repository links.
-- Provide secure user authentication and role-based access control.
-- Allow the system Owner to manage student accounts and system settings.
+## Project Objectives
 
-## 3. User Roles and Permissions
+The main objectives are to:
 
-The system consists of two user roles.
+-   Provide students with a central place to manage their academic
+    information.
+-   Allow students to manage more than one academic programme under one
+    account.
+-   Organise academic information using academic years, semesters, and
+    subjects.
+-   Help students track assignments, due dates, progress, and related
+    resources.
+-   Allow the Owner to maintain the available programme types and
+    academic programmes.
+-   Provide administrative tools to manage student accounts and maintain
+    system rules.
+-   Keep each student's academic records private from other students.
 
-### 3.1 Student
+## Main User Roles
+
+### 1. Student
+
+Students use the system to manage their own academic information.
 
 Students can:
 
-- Register a new account.
-- Log in and log out securely.
-- View and manage their personal profile.
-- Create and manage academic programmes.
-- Organize academic years and subjects.
-- Create, edit and delete assignments.
-- Set assignment deadlines and track completion status.
-- Store individual assignment questions and answers.
-- Upload PDF and Word documents.
-- Save GitHub repository links.
-- Manage academic notes, lecture materials and reference documents.
-- View their academic dashboard and upcoming deadlines.
+-   Register for an account and log in or log out.
+-   Manage their own profile information.
+-   Add and manage multiple academic programmes under one account.
+-   View and manage the academic years for each programme.
+-   Add and manage semesters under each academic year.
+-   Add and manage subjects under each semester.
+-   Create, update, and delete their own assignments.
+-   Set assignment due dates and track assignment status.
+-   Upload assignment documents and attach external links.
+-   Access their own academic records and resources.
 
-### 3.2 Owner
+**Programme enrolment rule:** A student may enrol in multiple different
+academic programmes, but the same specific programme can only be added
+once to the same account. Existing programme records should be retained
+when a programme is completed, paused, or archived.
 
-The Owner is the system administrator and has all Student permissions, together with additional administrative responsibilities.
+### 2. Owner
+
+The Owner is the system administrator. The Owner uses the same login
+page as students, but the system grants access according to the account
+role.
 
 The Owner can:
 
-- Access all Student features.
-- Manage student accounts.
-- View, update and manage student account information.
-- Manage user roles and permissions.
-- Manage system settings.
-- Monitor system information and user activities.
+-   Perform the same academic management activities available to a
+    student.
+-   Create, update, and deactivate programme types.
+-   Create, update, and deactivate academic programmes.
+-   View and manage student accounts.
+-   View students' academic records when administration is necessary.
+-   Edit or delete student academic records when necessary.
+-   Issue warnings to student accounts.
+-   Suspend student accounts.
+-   Reactivate suspended accounts.
+-   Permanently delete student accounts when required by system rules.
+-   Manage system settings in future development.
 
-**Important:** The Owner role is assigned through an authorized administrative process. Normal users cannot select the Owner role during registration.
+The Owner role must not be selectable during public student
+registration. Owner accounts must be created or assigned securely
+through an administrative process.
 
-## 4. Authentication and Access Control
+## Core Features
 
-The system provides a centralized authentication process for both Students and the Owner.
+### Account and Profile Management
 
-### Authentication Features
+-   Student registration.
+-   Login and logout.
+-   User profile management.
+-   Role-based access for Student and Owner.
+-   Account status management, including active and suspended status.
 
-- Student registration.
-- User login and logout.
-- Secure password authentication.
-- User session management.
-- Role verification after login.
-- Role-based access to system features.
+### Academic Programme Management
 
-### Authentication Workflow
+-   Students can add multiple programmes to their account.
+-   Each programme has its own academic years and academic records.
+-   Students can track programme status:
+    -   Active
+    -   Completed
+    -   Paused
+    -   Archived
+-   Students cannot enrol in the same specific programme more than once.
 
-1. Users access the login page.
-2. New students can register for an account.
-3. The system authenticates the user's credentials.
-4. The system retrieves the user's assigned role.
-5. The user is redirected to the appropriate dashboard.
-6. Access to features is controlled according to the user's permissions.
+### Programme Catalogue Management
 
-The system uses Supabase Authentication for user authentication and PostgreSQL Row Level Security (RLS) to protect user data.
+The Owner manages two separate catalogue sections:
 
-## 5. Academic Database Management
+**Programme Types** - Examples: Diploma, Degree, Master, and PhD. - Each
+programme type has a name, description, and active/inactive status.
 
-The Academic Database Management module allows users to organize academic information using a hierarchical structure.
+**Academic Programmes** - Examples: Bachelor of Software Engineering and
+Diploma in Information Technology. - Each academic programme belongs to
+one programme type. - Programme information includes programme name,
+programme code, duration, total academic years, description, and status.
 
-### 5.1 Academic Structure
+Programme types and academic programmes that are already in use should
+normally be deactivated instead of deleted. An inactive programme should
+not be available for new enrolments, while existing student records
+remain accessible.
 
-The system follows this hierarchy:
+### Academic Year and Semester Management
 
-**Academic Programme → Academic Year → Subject → Assignment → Assignment Resources**
+-   Each student programme can contain multiple academic years.
+-   Each academic year can contain multiple semesters.
+-   The number of semesters is not fixed to two.
+-   Academic years and semesters can have names, numbers, and optional
+    start and end dates.
 
-For example:
+### Subject Management
 
-```text
-Software Engineering
-│
-├── Year 1
-│   ├── Programming Fundamentals
-│   │   ├── Assignment 1
-│   │   └── Assignment 2
-│   │
-│   └── Database Systems
-│       └── Assignment 1
-│
-├── Year 2
-│   ├── Software Testing
-│   │   ├── Assignment 1
-│   │   └── Research Coursework
-│   │
-│   └── Mobile Application Development
-│       ├── Flutter Practical 1
-│       └── Flutter Practical 2
-│
-└── Year 3
-    ├── Subject A
-    └── Subject B
+-   Students can add multiple subjects under each semester.
+-   Subject information can include subject name, subject code, and
+    description.
+
+### Assignment Management
+
+-   Students can create and manage assignments under each subject.
+-   Assignment information includes title, description, due date, and
+    status.
+-   Assignment statuses:
+    -   Not Started
+    -   In Progress
+    -   Completed
+
+### Assignment Resource Management
+
+Each assignment can contain multiple resources, such as:
+
+-   Uploaded assignment question documents.
+-   Completed assignment answer documents.
+-   Supporting documents and reference materials.
+-   External links to useful websites or online resources.
+
+Uploaded files are stored in private Supabase Storage. The database
+stores the file path and related metadata. External links are stored as
+URLs.
+
+## Academic Structure
+
+The planned academic hierarchy is:
+
+``` text
+Student Profile
+└── Student Programmes
+    └── Academic Years
+        └── Semesters
+            └── Subjects
+                └── Assignments
+                    └── Assignment Resources
 ```
 
-### 5.2 Academic Programmes
+Each student programme has its own academic structure. This keeps the
+records for different programmes separate under the same student
+account.
 
-Users can create and manage multiple academic programmes.
+## Database Design
 
-Examples:
-- Software Engineering
-- Internet of Things (IoT)
-- Other academic programmes
+The initial database contains 10 main tables.
 
-### 5.3 Academic Years
+  -----------------------------------------------------------------------
+  Table                               Purpose
+  ----------------------------------- -----------------------------------
+  `profiles`                          Stores user profile information,
+                                      role, and account status.
 
-Each academic programme can contain multiple academic years, such as:
+  `programme_types`                   Stores programme categories such as
+                                      Diploma, Degree, Master, and PhD.
 
-- Year 1
-- Year 2
-- Year 3
-- Year 4
+  `academic_programmes`               Stores the academic programmes
+                                      available in the system.
 
-### 5.4 Subjects
+  `student_programmes`                Connects students to the programmes
+                                      they enrol in.
 
-Each academic year can contain multiple subjects.
+  `academic_years`                    Stores the academic years for each
+                                      student programme.
 
-Subject information includes:
-- Subject name.
-- Subject code.
-- Subject description.
+  `semesters`                         Stores semesters under each
+                                      academic year.
 
-### 5.5 Assignments
+  `subjects`                          Stores subjects under each
+                                      semester.
 
-Each subject can contain multiple assignments.
+  `assignments`                       Stores assignments under each
+                                      subject.
 
-Assignment information includes:
-- Assignment title.
-- Assignment description.
-- Assignment deadline.
-- Assignment status.
-- Creation date.
+  `assignment_resources`              Stores uploaded file metadata and
+                                      external links for assignments.
 
-Users can update their assignments and monitor their progress.
+  `user_account_actions`              Keeps a record of Owner actions
+                                      such as warnings, suspensions,
+                                      reactivations, and deletions.
+  -----------------------------------------------------------------------
 
-## 6. Assignment and Document Management
+### Important Database Relationships
 
-The Assignment Management module allows users to organize assignment questions, answers and supporting resources.
+-   One programme type can have many academic programmes.
+-   One academic programme can be used by many students.
+-   One student can have many student programme records.
+-   One student programme can have many academic years.
+-   One academic year can have many semesters.
+-   One semester can have many subjects.
+-   One subject can have many assignments.
+-   One assignment can have many resources.
 
-### 6.1 Assignment Questions and Answers
+### Account Action History
 
-Users can:
+The `user_account_actions` table records administrative actions. The
+affected user's identifier is retained as a historical value rather than
+a foreign key, so the audit record can remain after the user's profile
+is deleted. The administrator identifier references the administrator
+profile and is set to `NULL` if that profile is deleted.
 
-- Store assignment questions individually.
-- Add or edit answers for each question.
-- Organize questions according to question numbers.
-- Save answers for future editing.
-- Manage complete assignment documents separately.
+### Future Optional Tables
 
-The system supports both question-based answer management and document-based assignment management.
+The following tables may be considered in a later version:
 
-### 6.2 Assignment Resources
+-   `study_resources` -- for general study materials not linked to a
+    specific assignment.
+-   `study_notes` -- for students to create and manage personal study
+    notes.
 
-Each assignment can contain multiple files and external links.
+These are not part of the initial 10-table database.
 
-Supported resources include:
+## Technology Stack
 
-| Resource Type | Description |
-|---|---|
-| PDF | Assignment questions, lecture notes and reference materials. |
-| Word Documents | Assignment reports, written answers and coursework documents. |
-| GitHub Links | Repository URLs containing source code and project files. |
+  Area                   Technology
+  ---------------------- -------------------------
+  Frontend               React.js
+  Build Tool             Vite
+  Programming Language   JavaScript
+  Styling                Tailwind CSS v4
+  Routing                React Router
+  Backend Services       Supabase
+  Database               PostgreSQL (Supabase)
+  Authentication         Supabase Auth
+  File Storage           Supabase Storage
+  Supabase Client        `@supabase/supabase-js`
+  Form Handling          React Hook Form
+  Icons                  Lucide React
+  Code Quality           ESLint
+  Version Control        Git and GitHub
+  Deployment             Vercel
 
-Uploaded PDF and Word files are stored in Supabase Storage. Their file paths and related information are recorded in the database. GitHub repository links are stored as external URLs.
+The initial version uses Supabase for backend services. A separate
+Express.js or Node.js backend is not planned at this stage.
 
-## 7. Dashboard
-
-The Dashboard provides an overview of academic activities.
-
-Planned dashboard information includes:
-
-- Total academic programmes.
-- Total academic years.
-- Total subjects.
-- Total assignments.
-- Pending assignments.
-- Completed assignments.
-- Upcoming assignment deadlines.
-
-The Owner will also have access to additional administrative information.
-
-## 8. Database Entities
-
-The planned database consists of the following main entities:
-
-| Entity | Description |
-|---|---|
-| User Profiles | Stores user profile information and assigned roles. |
-| Academic Programmes | Stores academic programme information. |
-| Academic Years | Stores academic years under each programme. |
-| Subjects | Stores subjects under each academic year. |
-| Assignments | Stores assignment information under each subject. |
-| Assignment Resources | Stores uploaded files and external links. |
-| Questions | Stores individual assignment questions. |
-| Answers | Stores answers associated with assignment questions. |
-
-### Database Relationships
-
-- One user can manage multiple academic programmes.
-- One academic programme can contain multiple academic years.
-- One academic year can contain multiple subjects.
-- One subject can contain multiple assignments.
-- One assignment can contain multiple resources.
-- One assignment can contain multiple questions.
-- One question can have one or more saved answers.
-
-## 9. Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| React.js | Frontend development |
-| Vite | Development environment and build tool |
-| Tailwind CSS | User interface styling |
-| Supabase | Backend services |
-| PostgreSQL | Relational database |
-| Supabase Auth | User authentication |
-| Supabase Storage | Academic document storage |
-| GitHub | Version control and source code management |
-| Vercel | Application deployment |
-
-## 10. Project Structure
-
-```text
-personal-academic-system/
-│
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   │   ├── common/
-│   │   └── ui/
-│   ├── pages/
-│   │   ├── auth/
-│   │   └── dashboard/
-│   ├── layouts/
-│   ├── lib/
-│   │   └── supabaseClient.js
-│   ├── hooks/
-│   ├── context/
-│   ├── App.jsx
-│   ├── App.css
-│   ├── index.css
-│   └── main.jsx
-│
-├── .env.local
-├── .gitignore
-├── eslint.config.js
-├── package.json
-└── vite.config.js
-```
-
-## 11. Installation and Setup
+## Project Setup
 
 ### Prerequisites
 
-- Node.js
-- npm
-- Git
-- Visual Studio Code
-- Supabase account
+Install the following before running the project:
 
-### Step 1: Clone the Repository
+-   Node.js and npm.
+-   Git.
+-   A code editor such as Visual Studio Code.
+-   A Supabase account.
 
-```bash
-git clone https://github.com/junwei0120/personal-academic-system.git
-```
+### Installation
 
-### Step 2: Navigate to the Project
+1.  Clone the repository:
 
-```bash
-cd personal-academic-system
-```
+    ``` bash
+    git clone <your-repository-url>
+    ```
 
-### Step 3: Install Dependencies
+2.  Open the project folder:
 
-```bash
-npm install
-```
+    ``` bash
+    cd personal-academic-system
+    ```
 
-### Step 4: Configure Environment Variables
+3.  Install dependencies:
 
-Create a `.env.local` file in the project root.
+    ``` bash
+    npm install
+    ```
 
-```env
-VITE_SUPABASE_URL=YOUR_SUPABASE_PROJECT_URL
-VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
-```
+4.  Create the environment file as described in [Environment
+    Variables](#environment-variables).
 
-### Step 5: Start the Development Server
+5.  Start the development server:
 
-```bash
+    ``` bash
+    npm run dev
+    ```
+
+6.  Open the local URL displayed in the terminal.
+
+### Useful Commands
+
+``` bash
+# Start the development server
 npm run dev
+
+# Create a production build
+npm run build
+
+# Preview the production build
+npm run preview
+
+# Run ESLint
+npx eslint .
 ```
 
-Open the local URL displayed in the terminal to access the application.
+## Environment Variables
 
-## 12. Security
+Create a `.env.local` file in the project root:
 
-The system will implement the following security measures:
+``` env
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+```
 
-- Supabase Authentication for account management.
-- Role-based access control for Students and the Owner.
-- Row Level Security (RLS) to protect database records.
-- Students can only access and manage their own academic information.
-- Owner-only permissions for administrative functions.
-- Private Supabase Storage for uploaded academic documents.
-- Environment variables to protect application configuration.
+The Supabase client is configured in:
 
-The Supabase Secret Key and database password must never be exposed in frontend code or committed to GitHub.
+`src/lib/supabaseClient.js`
 
-## 13. Future Enhancements
+Example:
 
-Potential future improvements include:
+``` javascript
+import { createClient } from '@supabase/supabase-js'
 
-- Academic progress tracking.
-- Advanced assignment filtering and searching.
-- Calendar view for assignment deadlines.
-- Assignment status notifications.
-- More detailed dashboard analytics.
-- Improved document preview and organization.
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 
-## 14. Project Status
+export const supabase = createClient(
+  supabaseUrl,
+  supabaseKey
+)
+```
 
-This project is currently under development. Features and database structures will be implemented progressively.
+Do not commit `.env.local` to GitHub. Do not put a Supabase
+secret/service-role key or database password in frontend code or any
+`VITE_` environment variable. Configure production environment variables
+separately in Vercel.
+
+## Security and Data Management
+
+Security is an important part of the system.
+
+-   Row Level Security (RLS) is enabled on the initial database tables.
+-   RLS policies must be created and tested before the application is
+    used with real student data.
+-   Students should only be able to access and manage their own academic
+    records.
+-   Owner permissions must be enforced securely by database policies or
+    trusted server-side operations, not only by hiding or showing
+    frontend pages.
+-   Public registration must always create a Student account by default.
+-   Students must not be able to change their own role or account
+    status.
+-   Private assignment files must be protected by Storage access
+    policies.
+-   Programme enrolment must validate that the selected programme and
+    its programme type are active.
+-   Administrative actions should be recorded in `user_account_actions`.
+
+### Permanent Student Account Deletion
+
+The planned deletion process is:
+
+1.  The Owner selects the student account for deletion.
+2.  The Owner enters the exact registered email address to confirm the
+    action.
+3.  A secure server-side process verifies the request.
+4.  The student's uploaded Storage files are deleted.
+5.  The student's account and associated academic records are deleted.
+6.  The deletion action remains in the administrative audit history.
+
+The deletion process must not rely on frontend code or expose the
+Supabase service-role key. If Storage deletion fails, the process must
+stop and report the failure rather than claiming that deletion was
+completed. Database cascade rules do not automatically delete files from
+Supabase Storage.
+
+## Development Roadmap
+
+The project will be developed in stages.
+
+-   [x] Create the React + Vite project.
+-   [x] Configure Tailwind CSS v4.
+-   [x] Install the main frontend dependencies.
+-   [x] Create a Supabase project.
+-   [x] Configure the Supabase client and environment variables.
+-   [x] Finalise the initial database structure.
+-   [x] Create the 10 initial database tables in Supabase.
+-   [x] Enable RLS on the 10 initial tables.
+-   [ ] Create and test database RLS policies.
+-   [ ] Create automatic Student profile creation after registration.
+-   [ ] Implement registration, login, logout, and session handling.
+-   [ ] Implement role-based page access for Student and Owner.
+-   [ ] Build the student dashboard.
+-   [ ] Build profile management.
+-   [ ] Build programme catalogue management for the Owner.
+-   [ ] Build student programme enrolment management.
+-   [ ] Build academic year and semester management.
+-   [ ] Build subject management.
+-   [ ] Build assignment management and status tracking.
+-   [ ] Build assignment file upload and external link management.
+-   [ ] Build Owner student-account management.
+-   [ ] Implement warning, suspension, and reactivation workflows.
+-   [ ] Implement secure permanent account deletion and audit logging.
+-   [ ] Test access control, data validation, and core workflows.
+-   [ ] Deploy the application to Vercel.
+
+## Future Features
+
+The following ideas may be considered after the core system is working:
+
+-   Personal study notes.
+-   General study resource library.
+-   Improved dashboard summaries.
+-   More detailed academic progress tracking.
+-   Additional system settings for the Owner.
+
+These features are not part of the initial implementation unless they
+are added to the project scope later.
